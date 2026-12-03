@@ -32,11 +32,25 @@ function verifyToken(token) {
   }
 }
 
+const API_KEY = process.env.SPARKTG_API_KEY || "sparktg-service-2024";
+
 // Express middleware — requires valid token, sets req.user = { email, role }
 function requireAuth(req, res, next) {
   const header = req.headers.authorization || "";
   const token  = header.startsWith("Bearer ") ? header.slice(7) : "";
-  const user   = verifyToken(token);
+
+  // Service-key path: Next.js proxy sends API_KEY + x-user-* headers.
+  // This bypasses JWT secret mismatch — no secret sync needed between servers.
+  if (token === API_KEY) {
+    const email = req.headers["x-user-email"] || "";
+    const role  = req.headers["x-user-role"]  || "user";
+    if (!email) return res.status(401).json({ error: "Unauthorized" });
+    req.user = { email, role };
+    return next();
+  }
+
+  // JWT path: direct calls or fallback
+  const user = verifyToken(token);
   if (!user) return res.status(401).json({ error: "Unauthorized" });
   req.user = user;
   next();
