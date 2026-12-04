@@ -5,7 +5,7 @@ const Draft = require("../models/Draft");
 
 router.get("/drafts", requireAuth, async (req, res) => {
   try {
-    const filter = req.user.role === "admin" ? {} : { agentEmail: req.user.email };
+    const filter = { agentEmail: req.user.email };
     const drafts = await Draft.find(filter).sort({ updatedAt: -1 }).lean();
     res.json({ drafts: drafts.map(d => ({ ...d, id: d.draftId })) });
   } catch {
@@ -34,7 +34,7 @@ router.get("/drafts/:id", requireAuth, async (req, res) => {
   try {
     const draft = await Draft.findOne({ draftId: req.params.id }).lean();
     if (!draft) return res.status(404).json({ error: "Not found" });
-    if (draft.agentEmail !== req.user.email && req.user.role !== "admin")
+    if (draft.agentEmail !== req.user.email)
       return res.status(403).json({ error: "Forbidden" });
     res.json({ ...draft, id: draft.draftId });
   } catch {
@@ -46,7 +46,7 @@ router.put("/drafts/:id", requireAuth, async (req, res) => {
   try {
     const draft = await Draft.findOne({ draftId: req.params.id });
     if (!draft) return res.status(404).json({ error: "Not found" });
-    if (draft.agentEmail !== req.user.email && req.user.role !== "admin")
+    if (draft.agentEmail !== req.user.email)
       return res.status(403).json({ error: "Forbidden" });
     const { title, emailMode, formState, clientName, clientEmail } = req.body;
     if (title       !== undefined) draft.title       = title;
@@ -65,7 +65,7 @@ router.delete("/drafts/:id", requireAuth, async (req, res) => {
   try {
     const draft = await Draft.findOne({ draftId: req.params.id });
     if (!draft) return res.status(404).json({ error: "Not found" });
-    if (draft.agentEmail !== req.user.email && req.user.role !== "admin")
+    if (draft.agentEmail !== req.user.email)
       return res.status(403).json({ error: "Forbidden" });
     await draft.deleteOne();
     res.json({ success: true });
