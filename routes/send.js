@@ -12,7 +12,7 @@ function toArray(val) {
 }
 
 router.post("/send", requireAuth, async (req, res) => {
-  const { to, cc, bcc, subject, html, emailMode, templateName, clientName, productKeys, attachments, fromName } = req.body;
+  const { to, toName, cc, bcc, subject, html, emailMode, templateName, clientName, productKeys, attachments, fromName } = req.body;
 
   if (!to || toArray(to).length === 0)
     return res.status(400).json({ error: "Recipient email is required" });
@@ -54,6 +54,7 @@ router.post("/send", requireAuth, async (req, res) => {
       agentEmail:      req.user.email,
       agentName:       req.user.name || req.user.email,
       toEmail:         toList[0] || "",
+      toName:          toName   || "",
       ccEmail:         ccList.join(", "),
       subject,
       emailMode:       emailMode    || "",
