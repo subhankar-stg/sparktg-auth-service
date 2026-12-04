@@ -4,7 +4,7 @@ const User   = require("../models/User");
 const { requireAuth, requireAdmin } = require("../middleware/jwt");
 
 // All user-management routes require a valid token + admin role
-router.use(requireAuth, requireAdmin);
+router.use("/users", requireAuth, requireAdmin);
 
 // GET /v1/admin/composer/users  — list all users
 router.get("/users", async (_req, res) => {
