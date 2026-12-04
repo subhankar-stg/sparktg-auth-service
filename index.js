@@ -13,6 +13,7 @@ connectDB();
 const prefix = "/v1/admin/composer";
 app.use(prefix, require("./routes/auth"));
 app.use(prefix, require("./routes/users"));
+app.use(prefix, require("./routes/profile"));
 app.use(prefix, require("./routes/drafts"));
 app.use(prefix, require("./routes/sender"));
 app.use(prefix, require("./routes/send"));

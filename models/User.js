@@ -8,6 +8,11 @@ const userSchema = new mongoose.Schema({
   role:            { type: String, enum: ["admin", "user"], default: "user" },
   active:          { type: Boolean, default: true },
   gmailAppPassword:{ type: String, default: "" },
+  signature: {
+    title: { type: String, default: "Sales Manager" },
+    phone: { type: String, default: "" },
+    email: { type: String, default: "" },
+  },
 }, { timestamps: true });
 
 // Hash password before saving — only when modified
