@@ -12,7 +12,7 @@ function toArray(val) {
 }
 
 router.post("/send", requireAuth, async (req, res) => {
-  const { to, toName, cc, bcc, subject, html, emailMode, templateName, clientName, productKeys, attachments, fromName } = req.body;
+  const { to, toName, cc, bcc, subject, html, emailMode, templateName, clientName, productKeys, attachments, fromName, docNumber } = req.body;
 
   if (!to || toArray(to).length === 0)
     return res.status(400).json({ error: "Recipient email is required" });
@@ -63,6 +63,7 @@ router.post("/send", requireAuth, async (req, res) => {
       productKeys:     Array.isArray(productKeys) ? productKeys.join(",") : (productKeys || ""),
       fromGmail:       creds.address,
       status:          "sent",
+      docNumber:       docNumber || undefined,
       attachmentCount: mailAttachments.length,
       hasPdfDoc:       (attachments || []).some(a => a.contentType === "application/pdf"),
       sentAt:          new Date(),

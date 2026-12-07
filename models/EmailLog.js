@@ -15,6 +15,7 @@ const logSchema = new mongoose.Schema({
   errorMessage:    String,
   attachmentCount: { type: Number, default: 0 },
   hasPdfDoc:       { type: Boolean, default: false },
+  docNumber:       { type: String, index: true },   // PI-YYYYMM-NNN or PO-YYYYMM-NNN
   sentAt:          { type: Date, default: Date.now, index: true },
 });
 
