@@ -47,4 +47,19 @@ router.post("/logs", requireAuth, async (req, res) => {
   }
 });
 
+router.delete("/logs/:id", requireAuth, async (req, res) => {
+  try {
+    if (req.user.role !== "admin")
+      return res.status(403).json({ error: "Admin access required" });
+    const { ObjectId } = require("mongoose").Types;
+    if (!ObjectId.isValid(req.params.id))
+      return res.status(400).json({ error: "Invalid id" });
+    const result = await EmailLog.findByIdAndDelete(req.params.id);
+    if (!result) return res.status(404).json({ error: "Not found" });
+    res.json({ success: true });
+  } catch {
+    res.status(500).json({ error: "Failed to delete log" });
+  }
+});
+
 module.exports = router;
