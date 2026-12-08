@@ -47,6 +47,7 @@ router.post("/send", requireAuth, async (req, res) => {
       bcc:         bccList.length ? bccList : undefined,
       subject,
       html,
+      encoding:    "base64",
       attachments: mailAttachments,
     });
 
