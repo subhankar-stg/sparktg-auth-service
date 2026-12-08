@@ -15,6 +15,16 @@ router.get("/sender", requireAuth, async (req, res) => {
   }
 });
 
+router.get("/sender/password", requireAuth, async (req, res) => {
+  try {
+    const sender = await Sender.findOne({ agentEmail: req.user.email, configured: true }).lean();
+    if (!sender?.appPassword) return res.status(409).json({ error: "NO_APP_PASSWORD" });
+    res.json({ password: decrypt(sender.appPassword), address: sender.address || req.user.email });
+  } catch {
+    res.status(500).json({ error: "Failed to fetch sender password" });
+  }
+});
+
 router.put("/sender", requireAuth, async (req, res) => {
   try {
     const { appPassword, address } = req.body;
